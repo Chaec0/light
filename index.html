@@ -185,6 +185,29 @@ body.display .topbar,body.display #uniBottom,body.display #uniInfo,body.display 
 body.display .unicap{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body.display #sky{cursor:default}
 
+/* 프롤로그 영상 */
+.filml{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center}
+.filml video{width:100%;height:100%;object-fit:contain;background:#000}
+.filmskip{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font:inherit;font-size:13px;color:rgba(243,238,228,.75);
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;cursor:pointer}
+body.show .filmskip{opacity:0}body.show .filmskip:hover,body.show .filmskip:focus-visible{opacity:1}
+/* 발표 시작 버튼과 접속 화면 */
+.showstart{position:fixed;inset:0;z-index:19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,6,13,.55);border:0;color:var(--ink);font:inherit;font-size:22px;cursor:pointer}
+.showstart span{font-size:44px;line-height:1}.showstart small{font-size:13px;color:var(--soft)}
+.joinl{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(5,6,13,.55),rgba(5,6,13,.88));cursor:pointer}
+.joinbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;max-width:900px}
+.joinkicker{margin:0;font-size:15px;letter-spacing:.08em;color:#e9b872}
+.joinbox h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(28px,3.6vw,46px);line-height:1.35}
+.qrcard{background:#f3eee4;padding:18px;border-radius:14px;box-shadow:0 0 60px rgba(233,184,114,.25)}
+#qr canvas,#qr img{display:block;width:min(34vh,320px)!important;height:auto!important}
+.joinurl{margin:0;font-size:clamp(16px,1.6vw,22px);color:var(--ink);letter-spacing:.02em}
+.joincount{margin:0;font-size:15px;color:var(--soft)}
+/* 실제 편지 발송 */
+.mailbox{display:flex;flex-direction:column;gap:10px}
+.mailbox input[type=email]{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%;box-sizing:border-box}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6;color:var(--soft);cursor:pointer}
+.agree input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:#e9b872}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 /* 몰입 모드: 우주만 남긴다 */
 body.immersive .topbar,body.immersive #uniHud,body.immersive #uniBottom,body.immersive #uniInfo{display:none!important}
 body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
@@ -321,14 +344,20 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
       <div class="when">
         <input type="radio" name="yrs" id="y1" value="1" checked><label for="y1"><b>1년 뒤</b></label>
         <input type="radio" name="yrs" id="y5" value="5"><label for="y5"><b>5년 뒤</b></label>
+        <input type="radio" name="yrs" id="y0" value="0" hidden><label for="y0" id="y0l" hidden><b>3분 뒤 · 시연</b></label>
       </div>
       <p class="date-line" id="pickDate"></p>
     </div>
-    <p class="small">현재는 편지 전송을 체험하는 시연 화면입니다.<br>편지는 저장하거나 실제로 발송하지 않으며, 다음 단계로 이동하면 입력한 내용은 삭제됩니다.</p>
+    <div class="mailbox" id="mailBox" hidden>
+      <input type="email" id="mail" inputmode="email" autocomplete="email" placeholder="편지를 받을 이메일" aria-label="편지를 받을 이메일">
+      <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <label class="agree"><input type="checkbox" id="agree"><span>편지와 이메일은 작가의 구글 시트에 보관되었다가, 선택한 날 이 이메일로 발송된 뒤 지워집니다. 보관되는 동안 작가가 볼 수 있다는 점에 동의합니다.</span></label>
+    </div>
+    <p class="small" id="letterNote">현재는 편지 전송을 체험하는 시연 화면입니다.<br>편지는 저장하거나 실제로 발송하지 않으며, 다음 단계로 이동하면 입력한 내용은 삭제됩니다.</p>
     <p class="err" id="err" hidden></p>
     <div class="row end">
       <button class="btn quiet" type="button" id="noLetter">편지 없이 계속하기</button>
-      <button class="btn primary" type="submit">편지 보내기 체험</button>
+      <button class="btn primary" type="submit" id="sendBtn">편지 보내기 체험</button>
     </div>
   </form>
 </div>
@@ -353,6 +382,23 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
     <p class="small">이 우주에는 별자리의 모양과 색만 남습니다.<br>이름과 편지 내용은 공개하지 않습니다.</p>
     <p class="small" id="placeStore" hidden>현재는 이 창을 닫으면 별자리가 사라집니다.</p>
     <div class="row end"><button class="btn primary" type="button" id="leave">이 자리에 남기기</button></div>
+  </div>
+</div>
+
+<!-- 프롤로그 영상 -->
+<div class="filml" id="filmLayer" hidden>
+  <video id="filmV" playsinline preload="metadata"></video>
+  <button class="filmskip" id="filmSkip" type="button">건너뛰기</button>
+</div>
+<!-- 발표: 다 같이 영상을 본 뒤 각자 휴대폰으로 접속 -->
+<button class="showstart" id="showStart" type="button" hidden><span>▶</span>발표 시작<small>클릭하면 프롤로그 영상이 재생됩니다</small></button>
+<div class="joinl gut" id="joinLayer" hidden>
+  <div class="joinbox">
+    <p class="joinkicker">아직 도착하지 않은 빛</p>
+    <h2>휴대폰으로 접속해<br>당신의 지나온 날들을 남겨주세요</h2>
+    <div class="qrcard"><div id="qr"></div></div>
+    <p class="joinurl" id="joinUrl"></p>
+    <p class="joincount" id="joinCount"></p>
   </div>
 </div>
 
@@ -399,8 +445,10 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   <span class="eyebrow">발표·운영 도구</span>
   <p class="small">관객 체험 중에는 이 메뉴를 닫아주세요.</p>
   <button class="btn" id="pUniverse" type="button">공동 우주 보기</button>
+  <button class="btn" id="pShow" type="button">발표 모드 (영상 → QR → 공동 우주)</button>
   <button class="btn" id="pDisplay" type="button">전시 화면으로 전환 (프로젝터용)</button>
   <button class="btn" id="pDemo" type="button">시연용 별자리 4개 추가</button>
+  <button class="btn" id="pLetter" type="button" aria-pressed="false">편지 시연(3분 뒤 도착) · 꺼짐</button>
   <button class="btn" id="pNext" type="button">다음 관객 시작</button>
   <button class="btn" id="pMotion" type="button"></button>
   <button class="btn" id="pNotes" type="button">작품 소개</button>
@@ -668,7 +716,7 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   }
 
   // ── 레이어 전환 ───────────────────────────────────────────
-  const LAYERS = ['coverLayer', 'endLayer', 'nameLayer', 'introLayer', 'introBar', 'thoughts', 'memBar', 'arriveCap', 'arriveBar', 'letterLayer', 'sentLayer', 'placeLayer', 'uniHud', 'uniInfo', 'uniCap', 'uniBottom'];
+  const LAYERS = ['filmLayer', 'coverLayer', 'endLayer', 'nameLayer', 'introLayer', 'introBar', 'thoughts', 'memBar', 'arriveCap', 'arriveBar', 'letterLayer', 'sentLayer', 'placeLayer', 'uniHud', 'uniInfo', 'uniCap', 'uniBottom'];
   const layers = on => LAYERS.forEach(id => { $(id).hidden = !on.includes(id); });
   const SCENE_LAYERS = { cover: ['coverLayer'], name: ['nameLayer'], intro: ['introLayer', 'introBar'], memory: ['thoughts', 'memBar'], arrive: ['arriveCap', 'arriveBar'],
     letter: ['letterLayer'], sent: ['sentLayer'], place: ['placeLayer'], gather: [], end: ['endLayer'] };
@@ -676,7 +724,7 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
     if (s === 'cover') {
       updateCounts();
       setLines($('coverTitle'), '아직 도착하지 않은 빛');
-      setLines($('coverText'), '우리가 보는 별빛 중에는\n오래전 출발해 이제야 도착한 빛이 있습니다.\n이 작품은 빛이 여행하는 시간을\n지나온 날들을 이해하는 데 걸리는 시간에 겹쳐 봅니다.', 3);
+      setLines($('coverText'), '오래전 출발한 빛이\n이제야 당신에게 도착합니다.', 3);
       ['.cover-steps li', '.cover-cta'].forEach(q => document.querySelectorAll(q).forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }));
     }
   }
@@ -735,13 +783,27 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   });
   $('noName').onclick = () => { S.name = ''; $('nameIn').value = ''; $('nameErr').hidden = true; startIntro(); };
   $('preview').onclick = showUniverse;
-  $('coverStart').onclick = () => { go('name'); setTimeout(() => { try { $('nameIn').focus({ preventScroll: true }); } catch (e) {} }, 300); };
+  // ── 프롤로그 영상: 긴 설명 대신 영화로 세계관에 들어간다 ──
+  const FILM = { land: 'media/prologue_16x9.mp4', port: 'media/prologue_9x16.mp4' };
+  const JOIN = /[?&]join\b/.test(location.search);   // 발표장에서 QR로 들어온 관객은 이미 영상을 함께 봤다
+  let filmDone = null;
+  function playFilm(onEnd, forceLand) {
+    const v = $('filmV'), port = !forceLand && H > W * 1.05, src = port ? FILM.port : FILM.land;
+    let ended = false; const finish = () => { if (ended) return; ended = true; v.pause(); $('filmLayer').hidden = true; document.body.classList.remove('filming'); filmDone = null; onEnd(); };
+    filmDone = finish; document.body.classList.add('filming'); $('filmLayer').hidden = false;
+    if (v.getAttribute('src') !== src) v.src = src;
+    v.onended = finish; v.onerror = finish;   // 영상 파일이 없는 곳(시안 페이지)에서는 바로 다음으로
+    try { v.currentTime = 0; } catch (e) {}
+    const pr = v.play(); if (pr && pr.catch) pr.catch(() => { v.muted = true; v.play().catch(finish); });
+  }
+  $('filmSkip').onclick = () => { if (filmDone) filmDone(); };
+  const toName = () => { go('name'); setTimeout(() => { try { $('nameIn').focus({ preventScroll: true }); } catch (e) {} }, 300); };
+  $('coverStart').onclick = () => { if (JOIN) toName(); else playFilm(toName); };
 
   // ── 2. 도입 ───────────────────────────────────────────────
   function startIntro() {
     go('intro');
-    S.beats = ['밤하늘의 별빛 중에는\n수십 년을 여행해\n이제야 우리에게 닿은 빛이 있습니다.', '그 빛이 출발했을 때,\n우리는 지금과는 다른 시간을\n살고 있었겠지요.',
-      `${who()}에게도\n그때는 견디기 어려웠지만\n어느새 지나온 날들이 있나요?`, '잠시, 그날들을 돌아보려 합니다.'];
+    S.beats = [`${who()}에게도\n그때는 견디기 어려웠지만\n어느새 지나온 날들이 있나요?`, '잠시, 그날들을 돌아보려 합니다.'];
     S.beat = 0; showBeat();
   }
   function showBeat() {
@@ -1183,26 +1245,56 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   // ── 5. 미래 편지 ──────────────────────────────────────────
   const fmt = d => `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
   const plus = y => { const d = new Date(); d.setFullYear(d.getFullYear() + y); return d; };
+  // 미래 편지 우체국 (구글 앱스 스크립트 웹 앱 주소). 비어 있으면 지금처럼 시연만 한다
+  const LETTER_URL = '';
+  let letterDemo = false;
+  function letterMode() {
+    const live = !!LETTER_URL;
+    $('mailBox').hidden = !live; $('sendBtn').textContent = live ? '편지 보내기' : '편지 보내기 체험';
+    $('letterNote').innerHTML = live ? '선택한 날, 위의 이메일로 이 편지가 도착합니다.<br>이름과 편지는 공동 우주에 공개되지 않습니다.' : '현재는 편지 전송을 체험하는 시연 화면입니다.<br>편지는 저장하거나 실제로 발송하지 않으며, 다음 단계로 이동하면 입력한 내용은 삭제됩니다.';
+    $('y0').hidden = $('y0l').hidden = !(live && letterDemo);
+    if (!(live && letterDemo) && $('y0').checked) $('y1').checked = true;
+  }
+  $('pLetter').onclick = () => { letterDemo = !letterDemo; $('pLetter').textContent = `편지 시연(3분 뒤 도착) · ${letterDemo ? '켜짐' : '꺼짐'}`; $('pLetter').setAttribute('aria-pressed', String(letterDemo)); letterMode(); };
+  async function postLetter(data) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+    try { const r = await fetch(LETTER_URL, { method: 'POST', body: JSON.stringify(data), signal: ctl.signal }); return await r.json(); }
+    catch (e) { return { ok: false, error: 'network' }; } finally { clearTimeout(to); }
+  }
   function openLetter() {
-    go('letter');
+    go('letter'); letterMode();
     $('lq1').textContent = `${who()}은 요즘 무엇 때문에 마음이 무거운가요?`;
     S.skipWarn = false; $('err').hidden = true; updatePick();
   }
-  function updatePick() { const y = +document.querySelector('input[name=yrs]:checked').value; $('pickDate').textContent = `선택한 날짜: ${fmt(plus(y))}`; }
-  $('y1').addEventListener('change', updatePick); $('y5').addEventListener('change', updatePick);
+  function updatePick() { const y = +document.querySelector('input[name=yrs]:checked').value; $('pickDate').textContent = y ? `선택한 날짜: ${fmt(plus(y))}` : '발표 시연: 약 3분 뒤 도착합니다.'; }
+  $('y1').addEventListener('change', updatePick); $('y5').addEventListener('change', updatePick); $('y0').addEventListener('change', updatePick);
   $('msg').addEventListener('input', () => { S.skipWarn = false; });
   function showSent(sent) {
     go('sent');
     $('sentTitle').hidden = !sent; $('sentBody2').hidden = !sent; $('sentNote').hidden = !sent;
     const k = setLines($('sentBody'), sent ? `미래의 ${who()}은\n오늘의 고민을 어떻게 기억하고 있을까요?` : '말로 남기지 않은 마음도\n잠시 이곳에 두고 가세요.');
     setLines($('sentBody2'), '그날의 내가\n오늘의 나를 조금 더 다정하게\n바라볼 수 있기를 바랍니다.', k + 1);
+    $('sentNote').innerHTML = S.mailTo ? `편지가 출발했습니다.<br>${S.yrs ? fmt(S.due) : '약 3분 뒤'}, ${S.mailTo.replace(/[&<>"']/g, '')}(으)로 도착합니다.` : '편지가 출발하는 모습을 보여주는 시연입니다.<br>실제 편지 저장과 발송은 이루어지지 않았습니다.';
   }
-  $('letterForm').addEventListener('submit', e => {
+  const LETTER_ERR = { email: '이메일 주소를 다시 확인해 주세요.', consent: '보관과 발송에 동의해야 편지를 보낼 수 있습니다.', limit: '이 이메일로는 오늘 더 보낼 수 없습니다.', busy: '오늘은 우체국이 가득 찼습니다. 편지 없이 계속할 수 있습니다.', network: '편지를 보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.' };
+  $('letterForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!$('msg').value.trim()) { $('err').textContent = '짧은 한 문장도 괜찮습니다. 편지 없이 계속할 수도 있습니다.'; $('err').hidden = false; $('msg').focus(); return; }
     S.yrs = +document.querySelector('input[name=yrs]:checked').value;
+    S.mailTo = '';
+    if (LETTER_URL) {   // 실제로 보낸다
+      const email = $('mail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('err').textContent = LETTER_ERR.email; $('err').hidden = false; $('mail').focus(); return; }
+      if (!$('agree').checked) { $('err').textContent = LETTER_ERR.consent; $('err').hidden = false; $('agree').focus(); return; }
+      if (S.posting) return; S.posting = true; $('sendBtn').textContent = '보내는 중…'; $('sendBtn').disabled = true;
+      const res = await postLetter({ email, message: $('msg').value.trim(), name: S.name || '', years: S.yrs || 1, demo: S.yrs === 0, consent: true, website: $('website').value });
+      S.posting = false; $('sendBtn').disabled = false; $('sendBtn').textContent = '편지 보내기';
+      if (!res.ok) { $('err').textContent = LETTER_ERR[res.error] || LETTER_ERR.network; $('err').hidden = false; return; }
+      S.mailTo = email.replace(/^(.).*(@.*)$/, '$1***$2'); S.due = res.due ? new Date(res.due) : plus(S.yrs);
+      $('mail').value = ''; $('agree').checked = false;
+    }
     S.sent = true;
-    $('msg').value = ''; // 편지 내용은 보관하지 않는다
+    $('msg').value = ''; // 이 기기에는 편지 내용을 남기지 않는다
     S.letter = { t0: performance.now(), x: W / 2, y: H * .48 };
     layers([]); scene = 'fold';
     const st = S;
@@ -1317,6 +1409,7 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
     $('pConn').textContent = c === 'live' ? '공용 서버 연결됨 · 실시간 공유 중' : c === 'wait' ? '공용 서버에 연결하는 중…' : '공용 서버 연결 끊김 · 이 기기에만 저장';
     $('pPeople').textContent = people + '명';
     $('pCount').textContent = `${bodies.length}개` + (d ? ` (시연용 ${d})` : '');
+    $('joinCount').textContent = r ? `지금까지 이 우주에 ${r}개의 별자리가 남겨졌습니다` : '첫 번째 빛을 기다리고 있습니다';
     $('pSent').textContent = `${sentToday()} / ${DAILY}`;
     $('pLast').textContent = lastRecv ? new Date(lastRecv).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
     $('pStatus').textContent = c === 'off'
@@ -1343,12 +1436,46 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   const closePres = () => { $('pres').hidden = true; $('presBtn').setAttribute('aria-expanded', 'false'); };
   $('pUniverse').onclick = () => { closePres(); showUniverse(); };
   $('pDisplay').onclick = () => { closePres(); location.hash = 'universe'; };
+  $('pShow').onclick = () => { closePres(); location.hash = 'show'; };
   // 전시 화면: 링크 끝에 #universe — 버튼 없이 공동 우주만 띄우고, 새 별자리가 도착하면 날아와 자리 잡는다
   function checkHash() {
-    const on = location.hash === '#universe';
-    if (on) { document.body.classList.add('display'); showUniverse(); $('sndHint').hidden = !!SND.ctx; }
-    else if (document.body.classList.contains('display')) { document.body.classList.remove('display'); nextVisitor(); }
+    const show = location.hash === '#show', on = show || location.hash === '#universe';
+    document.body.classList.toggle('show', show);
+    if (on) { document.body.classList.add('display'); showUniverse(); $('sndHint').hidden = show || !!SND.ctx; if (show) setStage(0); else hideShow(); }
+    else if (document.body.classList.contains('display')) { document.body.classList.remove('display'); hideShow(); nextVisitor(); }
   }
+  // ── 발표 진행: 0 프롤로그(다 같이) → 1 QR 접속 화면 → 2 공동 우주 ──
+  // 넘기기: 클릭·스페이스·엔터·PageDown·→ / 돌아가기: PageUp·← (공동 우주에서는 ←→가 카메라를 돌리므로 PageUp)
+  let stage = -1;
+  const joinURL = () => location.origin + location.pathname + '?join';
+  function hideShow() { stage = -1; $('showStart').hidden = true; $('joinLayer').hidden = true; if (filmDone) filmDone(); }
+  function setStage(n) {
+    stage = clamp(n, 0, 2);
+    $('showStart').hidden = stage !== 0; $('joinLayer').hidden = stage !== 1;
+    if (stage !== 0 && filmDone) { const f = filmDone; filmDone = null; $('filmV').onended = null; $('filmV').pause(); $('filmLayer').hidden = true; document.body.classList.remove('filming'); }
+    if (stage === 1) { drawQR(); updateCounts(); }
+    if (stage === 2 && SND.ctx && SND.on) droneOn();
+  }
+  $('showStart').onclick = () => {
+    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+    $('showStart').hidden = true; sndInit(); droneOff();
+    playFilm(() => { if (stage === 0) setStage(1); }, true);
+  };
+  function drawQR() {
+    const url = joinURL(), box = $('qr'); $('joinUrl').textContent = url.replace(/^https?:\/\//, '');
+    if (box.dataset.url === url) return; box.dataset.url = url; box.textContent = '';
+    const make = () => { try { new QRCode(box, { text: url, width: 640, height: 640, colorDark: '#05060d', colorLight: '#f3eee4', correctLevel: QRCode.CorrectLevel.M }); } catch (e) { box.textContent = url; } };
+    if (/chaec0\.github\.io$/.test(location.hostname) && location.pathname.startsWith('/light')) {   // 실제 주소는 미리 만든 QR 그림을 쓴다 (인터넷이 불안해도 뜬다)
+      const im = new Image(); im.src = 'media/join-qr.png'; im.alt = url; im.width = 640; box.appendChild(im); return; }
+    if (window.QRCode) make(); else { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = make; sc.onerror = () => { box.textContent = '주소로 접속해 주세요'; }; document.head.appendChild(sc); }
+  }
+  addEventListener('keydown', e => {
+    if (stage < 0 || e.target.closest('input,textarea')) return;
+    const next = ['PageDown', ' ', 'Enter'].includes(e.key) || (e.key === 'ArrowRight' && stage < 2), prev = e.key === 'PageUp' || (e.key === 'ArrowLeft' && stage < 2);
+    if (next) { e.preventDefault(); e.stopImmediatePropagation(); if (stage === 0 && !document.body.classList.contains('filming')) $('showStart').click(); else setStage(stage + 1); }
+    else if (prev) { e.preventDefault(); e.stopImmediatePropagation(); setStage(stage - 1); }
+  }, true);
+  $('joinLayer').addEventListener('click', () => setStage(2));
   addEventListener('hashchange', checkHash);
   addEventListener('online', updateCounts); addEventListener('offline', updateCounts);
   $('pNext').onclick = () => { closePres(); nextVisitor(); };
@@ -2070,7 +2197,7 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   function setSound(on) { SND.on = on; if (on) sndInit(); if (SND.out) SND.out.gain.setTargetAtTime(on ? .9 : 0, SND.ctx.currentTime, .3); if (on && mode === 'universe') droneOn();
     $('uniSnd').textContent = on ? '소리 끄기' : '소리 켜기'; $('uniSnd').setAttribute('aria-pressed', String(on)); }
   // 첫 손길에 소리를 깨운다 (브라우저는 누르기 전에는 소리를 내지 못하게 한다)
-  addEventListener('pointerdown', () => { if (!SND.on) return; const fresh = !SND.ctx; sndInit(); if (fresh && mode === 'universe') droneOn(); $('sndHint').hidden = true; }, { capture: true });
+  addEventListener('pointerdown', () => { if (!SND.on) return; const fresh = !SND.ctx; sndInit(); if (fresh && mode === 'universe' && !document.body.classList.contains('filming') && stage !== 0) droneOn(); $('sndHint').hidden = true; }, { capture: true });
 
   const mapCtx = new Map();
   function fitCanvas(c) {
