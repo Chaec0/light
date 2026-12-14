@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프롤로그 · 아직 도착하지 않은 빛</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #000; color: #F3EEE4; overflow: hidden;
+    font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  video { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: #080F20; cursor: pointer; text-align: center; transition: opacity .6s; }
+  #start .k { color: #E4C58D; letter-spacing: .3em; font-size: 14px; }
+  #start h1 { font-size: clamp(28px, 4.4vw, 56px); font-weight: 700; }
+  #play { width: 96px; height: 96px; border-radius: 50%; border: 1.5px solid #E4C58D; display: grid; place-items: center; }
+  #play::after { content: ''; margin-left: 8px; border-left: 30px solid #E4C58D; border-top: 18px solid transparent; border-bottom: 18px solid transparent; }
+  #state { color: #AAB6C9; font-size: 15px; min-height: 1.4em; }
+  #end { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; color: #AAB6C9; font-size: 16px; }
+  .gone { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<video id="v" playsinline preload="auto"></video>
+<div id="start">
+  <p class="k">아직 도착하지 않은 빛</p>
+  <h1>프롤로그</h1>
+  <div id="play" aria-label="재생"></div>
+  <p id="state">영상을 불러오는 중…</p>
+</div>
+<div id="end">발표 화면으로 돌아가 주세요</div>
+<script>
+const v = document.getElementById('v'), start = document.getElementById('start'), state = document.getElementById('state');
+const SRC = ['prologue_16x9.mp4', 'media/prologue_16x9.mp4', 'https://chaec0.github.io/light/prologue_16x9.mp4'];
+let si = 0, began = false;
+v.src = SRC[0];
+v.onerror = () => { if (++si < SRC.length) { v.src = SRC[si]; v.load(); } else state.textContent = '영상을 찾지 못했어요. 인터넷 연결을 확인해 주세요.'; };
+const ready = () => { if (!began) state.textContent = '화면을 누르거나 스페이스를 누르면 시작합니다'; };
+v.addEventListener('canplay', ready);
+v.addEventListener('progress', () => {
+  if (began || !v.duration || !v.buffered.length) return;
+  const p = Math.min(100, Math.round(v.buffered.end(v.buffered.length - 1) / v.duration * 100));
+  state.textContent = `화면을 누르거나 스페이스를 누르면 시작합니다 · ${p}% 준비됨`;
+});
+function go() {
+  if (began) { v.paused ? v.play() : v.pause(); return; }
+  began = true;
+  try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+  v.muted = false; v.currentTime = 0;
+  v.play().then(() => start.classList.add('gone')).catch(() => { began = false; state.textContent = '한 번 더 눌러 주세요'; });
+}
+start.addEventListener('click', go);
+v.addEventListener('click', go);
+addEventListener('keydown', e => {
+  if ([' ', 'Enter', 'k', 'K'].includes(e.key)) { e.preventDefault(); go(); }
+});
+v.onended = () => { try { document.exitFullscreen().catch(() => {}); } catch (e) {} document.getElementById('end').style.display = 'flex'; };
+</script>
+</body>
+</html>
