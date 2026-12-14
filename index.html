@@ -784,15 +784,15 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   $('noName').onclick = () => { S.name = ''; $('nameIn').value = ''; $('nameErr').hidden = true; startIntro(); };
   $('preview').onclick = showUniverse;
   // ── 프롤로그 영상: 긴 설명 대신 영화로 세계관에 들어간다 ──
-  const FILM = { land: 'media/prologue_16x9.mp4', port: 'media/prologue_9x16.mp4' };
+  const FILM = { land: ['media/prologue_16x9.mp4', 'prologue_16x9.mp4'], port: ['media/prologue_9x16.mp4', 'prologue_9x16.mp4'] };   // media 폴더에 없으면 맨 위 폴더에서 찾는다
   const JOIN = /[?&]join\b/.test(location.search);   // 발표장에서 QR로 들어온 관객은 이미 영상을 함께 봤다
   let filmDone = null;
   function playFilm(onEnd, forceLand) {
-    const v = $('filmV'), port = !forceLand && H > W * 1.05, src = port ? FILM.port : FILM.land;
+    const v = $('filmV'), port = !forceLand && H > W * 1.05, srcs = port ? FILM.port : FILM.land; let si = 0;
     let ended = false; const finish = () => { if (ended) return; ended = true; v.pause(); $('filmLayer').hidden = true; document.body.classList.remove('filming'); filmDone = null; onEnd(); };
     filmDone = finish; document.body.classList.add('filming'); $('filmLayer').hidden = false;
-    if (v.getAttribute('src') !== src) v.src = src;
-    v.onended = finish; v.onerror = finish;   // 영상 파일이 없는 곳(시안 페이지)에서는 바로 다음으로
+    if (!srcs.includes(v.getAttribute('src'))) v.src = srcs[0]; else si = srcs.indexOf(v.getAttribute('src'));
+    v.onended = finish; v.onerror = () => { if (++si < srcs.length) { v.src = srcs[si]; v.play().catch(() => {}); } else finish(); };   // 영상 파일이 없는 곳(시안 페이지)에서는 바로 다음으로
     try { v.currentTime = 0; } catch (e) {}
     const pr = v.play(); if (pr && pr.catch) pr.catch(() => { v.muted = true; v.play().catch(finish); });
   }
@@ -1466,7 +1466,7 @@ body.immersive .unicap{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
     if (box.dataset.url === url) return; box.dataset.url = url; box.textContent = '';
     const make = () => { try { new QRCode(box, { text: url, width: 640, height: 640, colorDark: '#05060d', colorLight: '#f3eee4', correctLevel: QRCode.CorrectLevel.M }); } catch (e) { box.textContent = url; } };
     if (/chaec0\.github\.io$/.test(location.hostname) && location.pathname.startsWith('/light')) {   // 실제 주소는 미리 만든 QR 그림을 쓴다 (인터넷이 불안해도 뜬다)
-      const im = new Image(); im.src = 'media/join-qr.png'; im.alt = url; im.width = 640; box.appendChild(im); return; }
+      const im = new Image(); im.onerror = () => { im.onerror = null; im.src = 'join-qr.png'; }; im.src = 'media/join-qr.png'; im.alt = url; im.width = 640; box.appendChild(im); return; }
     if (window.QRCode) make(); else { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = make; sc.onerror = () => { box.textContent = '주소로 접속해 주세요'; }; document.head.appendChild(sc); }
   }
   addEventListener('keydown', e => {
