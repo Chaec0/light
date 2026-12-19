@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>성운의 소리</title>
+<meta name="claude:search" content="열두 개의 색 성운을 원형으로 배치하고, 하나씩 눌러 장면의 생활 소리와 고유한 유리·오르골 음을 들어보는 사운드 설계 시청 페이지. 꾹 눌러 별이 되는 소리, 고른 순서대로 이어지는 별자리 멜로디와 마지막 화음을 시험할 수 있다. 어두운 우주 배경의 인터랙티브 사운드 스케치.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Diphylleia&family=Gowun+Dodum&display=swap">
+<style>
+/* VOICE occasion, hushed: a listening room for an artwork
+   IDEA the artwork's own color wheel of nebulae, turned into an instrument
+   PICTURE a large ring of 12 glowing nebulae; tapping one lights and sounds it, melody lines join them
+   COLOUR deep space #07080f ground, warm paper ink #f3eee4, each nebula its own hue from the work's ramp
+   TYPE Diphylleia display + Gowun Dodum text (same as the artwork)
+   LAYOUT laptop: ring left, controls right; phone: ring, then controls */
+:root{color-scheme:dark;--bg:#07080f;--ink:#f3eee4;--soft:#a9a6b4;--line:rgba(255,255,255,.12);--panel:rgba(255,255,255,.04)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 30% 20%,#141428 0%,var(--bg) 60%);color:var(--ink);font:16px/1.6 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow-x:clip;min-height:100vh}
+.band{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-family:Diphylleia,serif;font-weight:400;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 18px;max-width:62ch}
+.first{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.first{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.ringwrap{position:relative;width:100%;max-width:600px;aspect-ratio:1;margin:0 auto}
+.ringwrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.orb{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 50% 50%,var(--c) 0%,color-mix(in srgb,var(--c) 45%,transparent) 32%,transparent 70%);color:var(--ink);font:600 13px/1 "Gowun Dodum",sans-serif;transition:transform .25s}
+.orb span{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 0 6px #000}
+.orb:hover,.orb:focus-visible{transform:translate(-50%,-50%) scale(1.12);outline:none}
+.orb.sel{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 80%,white)}
+.orb.on{animation:pulse 1.1s ease-in-out infinite}
+.orb.ring{animation:flare 1.8s ease-out}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
+@keyframes flare{0%{transform:translate(-50%,-50%) scale(1.7);filter:brightness(2.4)}100%{transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.orb.on,.orb.ring{animation:none}}
+.center{position:absolute;left:50%;top:50%;width:52%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.center .no{font-size:13px;color:var(--soft)}
+.center .line{font-family:Diphylleia,serif;font-size:clamp(15px,2.2vw,20px);line-height:1.45;margin:6px 0}
+.center .meta{font-size:13px;color:var(--soft)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.panel h2{font-size:17px;margin:0 0 4px;font-weight:600}
+.panel p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button.b:hover{background:rgba(255,255,255,.11)}
+button.b.pri{background:var(--ink);color:#111;border-color:var(--ink)}
+button.b.act{border-color:var(--hc,#fff);box-shadow:0 0 12px -2px var(--hc,#fff)}
+button.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+button.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--hc,#fff) 35%,transparent)}
+button.hold b{position:relative;font-weight:400}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-size:14px}
+dt{color:var(--soft)}dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin:8px 0 10px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.empty{font-size:13px;color:var(--soft)}
+label.vol{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+input[type=range]{accent-color:#f3eee4;width:150px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:400}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c)}
+.foot{color:var(--soft);font-size:13px}
+@media(max-width:600px){.orb{font-size:12px}.center .line{font-size:14px}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<div class="band">
+  <h1>성운의 소리</h1>
+  <p class="lede">열두 성운마다 장면의 생활 소리와 그 성운만의 음이 하나씩 있어요. 성운을 눌러 듣고, 꾹 눌러 별이 되는 소리를 들어보고, 여러 개를 골라 그 사람만의 멜로디를 만들어 보세요. 소리는 모두 유리와 오르골 질감입니다.</p>
+  <div class="first">
+    <div class="ringwrap" id="ring">
+      <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div class="center" id="center"><div class="no">성운을 눌러보세요</div><div class="line">이어폰을 끼면 더 잘 들려요.</div><div class="meta">처음 누를 때 소리가 켜집니다</div></div>
+    </div>
+    <div>
+      <div class="panel" id="selPanel">
+        <h2 id="selTitle">고른 성운</h2>
+        <p id="selDesc">링에서 성운을 하나 고르세요.</p>
+        <div class="row">
+          <button class="b" id="bScene" type="button">장면 소리 켜기</button>
+          <button class="b" id="bNote" type="button">음 듣기</button>
+          <button class="b hold" id="bHold" type="button"><i></i><b>꾹 누르기 → 별</b></button>
+        </div>
+        <dl id="selDl"></dl>
+      </div>
+      <div class="panel">
+        <h2>별자리 멜로디</h2>
+        <p>켜두면 성운을 누르는 순서대로 별이 더해져요. 체험에서 고른 순서가 그대로 멜로디가 됩니다.</p>
+        <div class="row"><button class="b" id="bMode" type="button">별자리 만들기 켜기</button><button class="b" id="bRand" type="button">무작위 별자리</button></div>
+        <div class="chips" id="chips"><span class="empty">아직 고른 성운이 없어요.</span></div>
+        <div class="row"><button class="b pri" id="bPlay" type="button">멜로디 듣기</button><button class="b" id="bChord" type="button">'지금'에 닿을 때</button><button class="b" id="bClear" type="button">지우기</button></div>
+      </div>
+      <div class="panel">
+        <h2>우주</h2>
+        <p>모든 장면 아래에 깔리는 낮은 공간음이에요. 가끔 먼 성운의 음이 희미하게 들려요.</p>
+        <div class="row"><button class="b" id="bSpace" type="button">우주 배경음 켜기</button><button class="b" id="bAll" type="button">12개 음 차례로</button><label class="vol">음량 <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2 style="font-family:Diphylleia,serif;font-weight:400;font-size:26px;margin:0 0 10px">열두 개의 소리</h2>
+  <div class="tbl"><table><thead><tr><th>#</th><th>문장</th><th>장면 소리</th><th>음</th><th>음색</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <p class="foot">모든 소리는 녹음 없이 브라우저에서 직접 합성합니다. 열두 음은 D 펜타토닉(레·미·파#·라·시) 안에 있어서, 어떤 순서로 몇 개를 골라도 어긋나지 않아요.</p>
+</div>
+
+<script>
+{
+const RAMP=[[255,122,138],[255,160,98],[255,210,120],[134,226,146],[84,214,202],[112,166,255],[164,128,255],[255,128,206],[255,122,138]];
+const rgbOf=h=>{const x=(((h%1)+1)%1)*(RAMP.length-1),i=Math.min(RAMP.length-2,Math.floor(x)),u=x-i,A=RAMP[i],B=RAMP[i+1];return A.map((a,k)=>a+(B[k]-a)*u|0)};
+const N={'레3':146.83,'미3':164.81,'파#3':185,'라3':220,'시3':246.94,'레4':293.66,'미4':329.63,'파#4':369.99,'라4':440,'시4':493.88,'레5':587.33,'미5':659.26};
+const M=[
+ {id:'relation',h:0,line:'보내지 못한 메시지를 몇 번이나 썼다 지웠다.',scene:'typing',sceneK:'자판 톡톡, 지우는 소리',note:'라4',tim:'glass',timK:'유리 종'},
+ {id:'clumsy',h:.12,line:'잘하고 싶었는데, 또 나만 망친 것 같았다.',scene:'paper',sceneK:'종이 구겨지고 펴지는 소리',note:'레3',tim:'bowl',timK:'싱잉볼처럼 맥놀이하는 유리'},
+ {id:'expect',h:.22,line:'기대에는 닿지 못할 것 같았다.',scene:'tv',sceneK:'문틈 너머 TV 소리',note:'레5',tim:'celesta',timK:'첼레스타'},
+ {id:'compare',h:.31,line:'다들 잘 사는 것 같은데, 나만 멈춰 있는 것 같았다.',scene:'street',sceneK:'웅성이는 거리, 지나가는 발소리',note:'파#3',tim:'muted',timK:'먹먹한 오르골'},
+ {id:'night',h:.4,line:'아무렇지 않은 척, 이불 속에서 휴대폰만 붙잡고 있었다.',scene:'duvet',sceneK:'이불 부스럭, 화면 넘기는 진동',note:'레4',tim:'tine',timK:'작은 오르골'},
+ {id:'path',h:.48,line:'이 길이 맞는지, 아무도 대답해주지 않았다.',scene:'bus',sceneK:'막차 엔진 진동, 하차 벨',note:'시3',tim:'harmonica',timK:'유리 하모니카 (떨림)'},
+ {id:'alone',h:.56,line:'누구에게도 기대지 못하고, 다 괜찮다고만 했다.',scene:'fridge',sceneK:'편의점 냉장고 웅웅, 자동문 차임',note:'미4',tim:'ep',timK:'유리빛 전자 피아노'},
+ {id:'new',h:.64,line:'괜찮은 척 웃고 돌아와, 불 꺼진 방에 혼자 앉아 있었다.',scene:'sensor',sceneK:'현관 센서등 딸깍, 웅—',note:'미3',tim:'pad',timK:'따뜻한 유리 패드'},
+ {id:'fail',h:.72,line:'그렇게 애썼는데, 아무것도 아니었던 것 같았다.',scene:'corridor',sceneK:'복도의 정적, 문 너머 먼 소리',note:'라3',tim:'swell',timK:'활로 그은 유리 (천천히 차오름)'},
+ {id:'time',h:.8,line:'이대로 시간만 흘러가 버릴까 봐.',scene:'wind',sceneK:'바람, 커튼, 창틀 두드리는 손가락',note:'미5',tim:'shimmer',timK:'높은 유리 하모닉스'},
+ {id:'loved',h:.88,line:'나를 좋아해 주는 사람이 있을까, 자꾸 의심했다.',scene:'rain',sceneK:'빗소리, 김 서린 유리 문지르는 소리',note:'파#4',tim:'breath',timK:'숨결 섞인 유리 플루트'},
+ {id:'unsaid',h:.95,line:'고맙다는 말도, 미안하다는 말도 끝내 하지 못했다.',scene:'petal',sceneK:'꽃잎 떨어지는 아주 작은 소리',note:'시4',tim:'harp',timK:'유리 하프'}
+];
+const ORDER=['clumsy','new','compare','relation','fail','path','night','unsaid','alone','loved','expect','time'];
+M.forEach((m,i)=>{m.k=i;m.i=ORDER.indexOf(m.id);m.f=N[m.note];m.c=`rgb(${rgbOf(m.h).join(',')})`;});
+
+// ── 오디오 엔진 ───────────────────────────────
+let ctx=null,out,rev,wet,white,brown;
+function audio(){
+  if(ctx){if(ctx.state==='suspended')ctx.resume();return ctx}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  ctx=new AC();
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ctx.destination);
+  out=ctx.createGain();out.gain.value=+$('vol').value;out.connect(comp);
+  rev=ctx.createConvolver();const L=ctx.sampleRate*3.2,ir=ctx.createBuffer(2,L,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<L;i++){lp+=(Math.random()*2-1-lp)*(.5-.42*i/L);d[i]=lp*Math.pow(1-i/L,2.6)}}
+  rev.buffer=ir;wet=ctx.createGain();wet.gain.value=.55;rev.connect(wet);wet.connect(out);
+  white=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);let w=white.getChannelData(0);for(let i=0;i<w.length;i++)w[i]=Math.random()*2-1;
+  brown=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);w=brown.getChannelData(0);let l=0;for(let i=0;i<w.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;w[i]=l*3.5}
+  return ctx;
+}
+const $=id=>document.getElementById(id);
+function bus(dry=1,send=.4){const g=ctx.createGain();const d=ctx.createGain();d.gain.value=dry;const s=ctx.createGain();s.gain.value=send;g.connect(d);d.connect(out);g.connect(s);s.connect(rev);return g}
+function osc(type,f,t,dest){const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.connect(dest);o.start(t);return o}
+function env(g,t,a,peak,dec,end){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);return t+a+dec+(end||.05)}
+function partial(f,amp,a,dec,t,dest,type='sine'){const g=ctx.createGain();g.connect(dest);const o=osc(type,f,t,g);const e=env(g,t,a,amp,dec);o.stop(e);return o}
+function noise(buf,t,dest,loop=true){const s=ctx.createBufferSource();s.buffer=buf;s.loop=loop;s.connect(dest);s.start(t,Math.random()*1.5);return s}
+function grain(t,dur,f,q,amp,dest,buf){const s=ctx.createBufferSource();s.buffer=buf||white;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=ctx.createGain();s.connect(bp);bp.connect(g);g.connect(dest);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+Math.min(.004,dur/3));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.start(t,Math.random()*1.5);s.stop(t+dur+.02)}
+function click(t,amp,dest,f=3000){grain(t,.012,f,1.2,amp,dest)}
+
+// 음색: 모두 유리·오르골 계열, 성운마다 다르게
+function playNote(m,t,vel=1,dest){
+  t=t||ctx.currentTime;const f=m.f,b=dest||bus(1,.5),v=vel*.32,sc=Math.min(1.4,300/f+.4);
+  const P=(r,a,at,d,ty)=>partial(f*r,v*a,at,d*sc,t,b,ty);
+  switch(m.tim){
+    case 'tine':P(1,1,.002,2.4);P(6.27,.28,.001,.5);P(17.55,.08,.001,.15);click(t,v*.25,b,6000);break;
+    case 'muted':{const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(b);partial(f,v*1.1,.004,1.6*sc,t,lp);partial(f*6.27,v*.3,.002,.35,t,lp);break}
+    case 'glass':P(1,1,.002,3.6);P(2.32,.5,.002,2.2);P(4.25,.28,.001,1.3);P(6.63,.14,.001,.8);P(9.38,.06,.001,.4);click(t,v*.12,b,7000);break;
+    case 'bowl':[[1,1,4.5],[2.71,.42,3],[5.12,.2,1.8],[8,.08,1]].forEach(([r,a,d])=>{partial(f*r-.7,v*a*.6,.06,d*1.6,t,b);partial(f*r+.7,v*a*.6,.06,d*1.6,t,b)});break;
+    case 'celesta':P(1,1,.002,1.9);P(3.93,.22,.001,.7);P(9.8,.06,.001,.25);P(2,.18,.002,1.1);click(t,v*.15,b,8000);break;
+    case 'harmonica':{const g=ctx.createGain();g.connect(b);const vib=osc('sine',5.2,t,ctx.createGain());const vg=vib.context.createGain();vib.disconnect();vib.connect(vg);vg.gain.value=f*.004;
+      [[1,1],[2,.28],[3,.1]].forEach(([r,a])=>{const gg=ctx.createGain();gg.gain.value=a;gg.connect(g);const o=osc('sine',f*r,t,gg);vg.connect(o.frequency);o.stop(t+4.6)});
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.7,t+.45);g.gain.setValueAtTime(v*.7,t+1.6);g.gain.exponentialRampToValueAtTime(.0001,t+4.5);vib.stop(t+4.6);break}
+    case 'ep':{const g=ctx.createGain();g.connect(b);const c=osc('sine',f,t,g);const mg=ctx.createGain();const mo=osc('sine',f*3.5,t,mg);mg.connect(c.frequency);mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.05,t+1.4);
+      const e=env(g,t,.003,v*.9,2.6*sc);c.stop(e);mo.stop(e);P(2,.12,.002,1.2);break}
+    case 'pad':{const g=ctx.createGain();g.connect(b);[-4,0,4].forEach(dt=>{const o=osc('sine',f,t,g);o.detune.value=dt;o.stop(t+5.5)});const o2=osc('triangle',f*2,t,g);o2.stop(t+5.5);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.42,t+.9);g.gain.exponentialRampToValueAtTime(.0001,t+5.4);break}
+    case 'swell':{const g=ctx.createGain();g.connect(b);[[1,1],[2,.35],[3,.16],[4,.06]].forEach(([r,a])=>{const gg=ctx.createGain();gg.gain.value=a;gg.connect(g);osc('sine',f*r+(r-1)*.3,t,gg).stop(t+6)});
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.55,t+1.3);g.gain.linearRampToValueAtTime(v*.42,t+2.4);g.gain.exponentialRampToValueAtTime(.0001,t+5.9);break}
+    case 'shimmer':{const g=ctx.createGain();g.connect(b);const tr=ctx.createGain();tr.gain.value=.35;const lfo=osc('sine',6.5,t,tr);const base=ctx.createGain();base.gain.value=1;tr.connect(base.gain);base.connect(g);
+      [[1,1],[2,.4],[3,.22],[5,.08]].forEach(([r,a])=>{const gg=ctx.createGain();gg.gain.value=a;gg.connect(base);osc('sine',f*r,t,gg).stop(t+5)});
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.5,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+4.8);lfo.stop(t+5);break}
+    case 'breath':{P(1,.85,.18,2.8);P(2,.12,.2,1.6);const s=ctx.createBufferSource();s.buffer=white;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=6;const g=ctx.createGain();s.connect(bp);bp.connect(g);g.connect(b);env(g,t,.15,v*.5,1.4);s.start(t);s.stop(t+2);break}
+    case 'harp':[1,2,3,4,5].forEach((r,k)=>P(r,[1,.5,.28,.14,.07][k],.002,[2.8,1.8,1.1,.7,.4][k]));click(t,v*.1,b,5000);P(2.76,.08,.001,.3);break;
+  }
+}
+
+// 장면 소리: 녹음 없이 합성, stop()으로 멈춤
+function scene(name){
+  const t=ctx.currentTime,g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.8);
+  const b=bus(1,.35);g.connect(b);const nodes=[],timers=[];
+  const every=(fn,min,max)=>{let alive=true;const loop=()=>{if(!alive)return;fn(ctx.currentTime+.02);timers.push(setTimeout(loop,(min+Math.random()*(max-min))*1000))};loop();timers.push({stop:()=>alive=false})};
+  const bed=(buf,type,f,amp,q=.7)=>{const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gg=ctx.createGain();gg.gain.value=amp;fl.connect(gg);gg.connect(g);nodes.push(noise(buf,t,fl));return {fl,gg}};
+  const hum=(f,amp,type='sine')=>{const gg=ctx.createGain();gg.gain.value=amp;gg.connect(g);nodes.push(osc(type,f,t,gg))};
+  const r=Math.random;
+  switch(name){
+    case 'typing':bed(brown,'lowpass',300,.05);
+      every(tt=>{const back=r()<.3,n=back?6+r()*8|0:4+r()*12|0;let x=tt;for(let k=0;k<n;k++){click(x,.32,g,back?2300:2800+r()*1400);grain(x,.02,520+r()*200,3,.18,g);x+=back?.085:.07+r()*.14}},1.6,3);break;
+    case 'paper':bed(brown,'lowpass',260,.04);
+      every(tt=>{const n=8+r()*22|0;let x=tt;for(let k=0;k<n;k++){grain(x,.006+r()*.03,1800+r()*5000,1+r()*3,.18+r()*.3,g);x+=.01+r()*.07}},.6,1.8);break;
+    case 'tv':{const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.connect(g);bed(brown,'lowpass',200,.05);
+      const s=ctx.createBufferSource();s.buffer=white;s.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=520;bp.Q.value=2.2;const am=ctx.createGain();am.gain.value=0;s.connect(bp);bp.connect(am);am.connect(lp);s.start(t);nodes.push(s);
+      every(tt=>{const syl=3+r()*8|0;let x=tt;for(let k=0;k<syl;k++){am.gain.setTargetAtTime(.55+r()*.4,x,.02);am.gain.setTargetAtTime(.04,x+.09+r()*.06,.03);bp.frequency.setTargetAtTime(380+r()*420,x,.05);x+=.16+r()*.08}},1.2,2.4);
+      every(tt=>{[196,247,294].forEach(f=>{const gg=ctx.createGain();gg.connect(lp);partial(f,.05,.4,2.4,tt,gg,'triangle')})},6,10);break}
+    case 'street':bed(brown,'lowpass',520,.11);{const m=bed(white,'bandpass',480,.0,1.2);
+      every(tt=>{m.gg.gain.setTargetAtTime(.03+r()*.07,tt,.3);m.fl.frequency.setTargetAtTime(350+r()*350,tt,.4)},.4,.9);
+      every(tt=>{const amp=.25+r()*.4,n=6+r()*6|0;for(let k=0;k<n;k++){const x=tt+k*(.48+r()*.06),e=amp*Math.sin(Math.PI*(k+.5)/n);grain(x,.05,140,2,e*.9,g);click(x+.01,e*.25,g,1800)}},2.5,5);
+      every(tt=>{const s=ctx.createBufferSource();s.buffer=white;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=1;const gg=ctx.createGain();s.connect(bp);bp.connect(gg);gg.connect(g);bp.frequency.setValueAtTime(250,tt);bp.frequency.linearRampToValueAtTime(1100,tt+1.4);bp.frequency.linearRampToValueAtTime(260,tt+3);gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(.12,tt+1.4);gg.gain.linearRampToValueAtTime(0,tt+3);s.start(tt);s.stop(tt+3.1)},5,9)}break;
+    case 'duvet':bed(brown,'lowpass',220,.04);
+      every(tt=>{const s=ctx.createBufferSource();s.buffer=white;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+r()*1300;bp.Q.value=.8;const gg=ctx.createGain();s.connect(bp);bp.connect(gg);gg.connect(g);const d=.5+r()*.9;gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(.14,tt+d*.4);gg.gain.linearRampToValueAtTime(0,tt+d);s.start(tt);s.stop(tt+d+.05)},2.5,5);
+      every(tt=>{const n=4+r()*6|0;for(let k=0;k<n;k++)grain(tt+k*(.055+r()*.03),.008,180,4,.22,g)},1.4,3);break;
+    case 'bus':{const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;lp.connect(g);const eg=ctx.createGain();eg.gain.value=.22;eg.connect(lp);
+      const o1=osc('sawtooth',41,t,eg),o2=osc('sawtooth',61.6,t,eg);nodes.push(o1,o2);const lf=ctx.createGain();lf.gain.value=1.4;const l=osc('sine',.23,t,lf);lf.connect(o1.frequency);nodes.push(l);
+      bed(brown,'lowpass',320,.12);every(tt=>{for(let k=0;k<3;k++)grain(tt+k*.03,.02,900+r()*1200,5,.06,g)},.3,1.2);
+      every(tt=>{[659.26,523.25].forEach((f,k)=>partial(f,.09,.005,.9,tt+k*.42,g,'sine'))},9,14)}break;
+    case 'fridge':hum(60,.06);hum(120,.035);hum(180,.012,'triangle');bed(brown,'lowpass',180,.07);
+      every(tt=>{const s=ctx.createBufferSource();s.buffer=white;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=.9;const gg=ctx.createGain();s.connect(bp);bp.connect(gg);gg.connect(g);bp.frequency.setValueAtTime(380,tt);bp.frequency.linearRampToValueAtTime(950,tt+.7);bp.frequency.linearRampToValueAtTime(420,tt+1.6);gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(.09,tt+.6);gg.gain.linearRampToValueAtTime(0,tt+1.6);s.start(tt);s.stop(tt+1.7);
+        [987.77,783.99].forEach((f,k)=>partial(f,.07,.004,1.1,tt+.25+k*.38,g,'triangle'))},8,13);break;
+    case 'sensor':bed(brown,'lowpass',240,.05);click(t+.05,.5,g,2600);grain(t+.05,.04,120,2,.4,g);
+      {const gg=ctx.createGain();gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(.045,t+.6);gg.connect(g);nodes.push(osc('sine',120,t,gg));const g2=ctx.createGain();g2.gain.value=.4;g2.connect(gg);nodes.push(osc('triangle',240,t,g2))}
+      every(tt=>{grain(tt,.3,3000+r()*800,8,.015,g)},2,4);break;
+    case 'corridor':bed(brown,'lowpass',230,.06);hum(100,.008,'triangle');
+      every(tt=>{const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=160;const s=ctx.createGain();s.gain.value=.9;lp.connect(s);s.connect(rev);s.connect(g);grain(tt,.12,90,1.5,.5,lp)},3.5,7);break;
+    case 'wind':{const w=bed(white,'bandpass',500,.08,.6);every(tt=>{w.fl.frequency.setTargetAtTime(280+r()*700,tt,1.2);w.gg.gain.setTargetAtTime(.04+r()*.1,tt,1)},1.2,2.4);
+      every(tt=>{const s=ctx.createBufferSource();s.buffer=brown;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const gg=ctx.createGain();s.connect(lp);lp.connect(gg);gg.connect(g);gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(.35,tt+.25);gg.gain.linearRampToValueAtTime(0,tt+.9);s.start(tt);s.stop(tt+1)},3,6);
+      every(tt=>{const n=3+(r()*2|0);for(let k=0;k<n;k++){const x=tt+k*.19;partial(820+r()*60,.12,.001,.05,x,g);grain(x,.01,2200,2,.08,g)}},3,5.5)}break;
+    case 'rain':bed(white,'bandpass',2600,.07,.5);bed(brown,'lowpass',400,.05);
+      every(tt=>{for(let k=0;k<6;k++)grain(tt+r()*.25,.01,3000+r()*4000,6,.05+r()*.12,g)},.08,.25);
+      every(tt=>{const gg=ctx.createGain();gg.connect(g);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=12;bp.connect(gg);const o=osc('sawtooth',900,tt,bp);o.frequency.linearRampToValueAtTime(1350+r()*300,tt+.5);const vib=ctx.createGain();vib.gain.value=40;const vl=osc('sine',23,tt,vib);vib.connect(o.frequency);bp.frequency.value=1200;env(gg,tt,.08,.05,.55);o.stop(tt+.8);vl.stop(tt+.8)},5,8);break;
+    case 'petal':bed(white,'highpass',3200,.012);bed(brown,'lowpass',200,.03);
+      every(tt=>{const s=ctx.createBufferSource();s.buffer=white;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=.6;const gg=ctx.createGain();s.connect(bp);bp.connect(gg);gg.connect(g);gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(.025,tt+1.2);gg.gain.linearRampToValueAtTime(0,tt+2.4);s.start(tt);s.stop(tt+2.5);grain(tt+2.35,.03,1100,2,.09,g)},4,7);break;
+  }
+  return {gain:g,stop(fade=.6){const n=ctx.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+fade);timers.forEach(x=>x.stop?x.stop():clearTimeout(x));setTimeout(()=>nodes.forEach(o=>{try{o.stop()}catch(e){}}),fade*1000+100)}};
+}
+
+// ── 화면 ─────────────────────────────────────
+let sel=null,playing=null,mode=false,seq=[],space=null;
+const ring=$('ring');
+M.forEach(m=>{const a=m.k/12*Math.PI*2-Math.PI/2,el=document.createElement('button');el.className='orb';el.type='button';el.style.setProperty('--c',m.c);
+  el.style.left=(50+40*Math.cos(a))+'%';el.style.top=(50+40*Math.sin(a))+'%';el.innerHTML=`<span>${m.i+1}</span>`;el.setAttribute('aria-label',`${m.i+1}번 성운: ${m.line}`);
+  el.onclick=()=>tap(m);m.el=el;ring.appendChild(el)});
+$('tbody').innerHTML=[...M].sort((a,b)=>a.i-b.i).map(m=>`<tr style="--c:${m.c}"><td><span class="sw"></span>${m.i+1}</td><td>${m.line}</td><td>${m.sceneK}</td><td>${m.note}</td><td>${m.timK}</td></tr>`).join('');
+function flare(m){m.el.classList.remove('ring');void m.el.offsetWidth;m.el.classList.add('ring')}
+function tap(m){if(!audio())return;
+  if(mode){if(seq.length<12){seq.push(m);playNote(m);flare(m);drawSeq()}return}
+  select(m);playNote(m,0,.8);flare(m)}
+function select(m){if(playing&&sel!==m)stopScene();sel=m;M.forEach(x=>x.el.classList.toggle('sel',x===m));
+  document.documentElement.style.setProperty('--hc',m.c);
+  $('center').innerHTML=`<div class="no">${m.i+1}번 성운 · ${m.note}</div><div class="line"></div><div class="meta"></div>`;
+  $('center').querySelector('.line').textContent=m.line;$('center').querySelector('.meta').textContent=m.timK;
+  $('selTitle').textContent=`${m.i+1}번 성운`;$('selDesc').textContent=m.line;
+  $('selDl').innerHTML=`<dt>장면 소리</dt><dd>${m.sceneK}</dd><dt>음</dt><dd>${m.note} (${Math.round(m.f)}Hz)</dd><dt>음색</dt><dd>${m.timK}</dd>`;
+  $('bScene').textContent='장면 소리 켜기';$('bScene').classList.remove('act')}
+function stopScene(){if(playing){playing.s.stop();playing.m.el.classList.remove('on');playing=null}$('bScene').textContent='장면 소리 켜기';$('bScene').classList.remove('act')}
+function need(){if(!sel){select(M.find(m=>m.i===0))}return audio()}
+$('bScene').onclick=()=>{if(!need())return;if(playing){stopScene();return}playing={m:sel,s:scene(sel.scene)};sel.el.classList.add('on');$('bScene').textContent='장면 소리 끄기';$('bScene').classList.add('act')};
+$('bNote').onclick=()=>{if(!need())return;playNote(sel);flare(sel)};
+
+// 꾹 누르기: 장면 소리가 그 성운의 음으로 바뀌며 차오르다, 별이 될 때 울린다
+let hold=null;const HOLD=1.8;
+function holdStart(e){e.preventDefault();if(!need())return;const m=sel,t=ctx.currentTime;
+  if(!playing){playing={m,s:scene(m.scene)};m.el.classList.add('on')}
+  const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+HOLD);const b=bus(1,.6);g.connect(b);
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(5000,t+HOLD);lp.connect(g);
+  const trem=ctx.createGain();trem.gain.value=0;const tl=ctx.createGain();tl.gain.setValueAtTime(.1,t);tl.gain.linearRampToValueAtTime(.6,t+HOLD);const lfo=osc('sine',3,t,tl);lfo.frequency.linearRampToValueAtTime(11,t+HOLD);
+  const base=ctx.createGain();base.gain.value=1;tl.connect(base.gain);base.connect(lp);
+  const os=[[1,1],[2,.3],[3,.12],[.5,.4]].map(([r,a])=>{const gg=ctx.createGain();gg.gain.value=a;gg.connect(base);return osc(r===1?'triangle':'sine',m.f*r,t,gg)});
+  playing.s.gain.gain.cancelScheduledValues(t);playing.s.gain.gain.setValueAtTime(playing.s.gain.gain.value,t);playing.s.gain.gain.linearRampToValueAtTime(.15,t+HOLD);
+  hold={m,t0:performance.now(),g,os:[...os,lfo]};const bar=$('bHold').querySelector('i');
+  const step=()=>{if(!hold)return;const p=Math.min(1,(performance.now()-hold.t0)/(HOLD*1000));bar.style.width=p*100+'%';if(p<1)requestAnimationFrame(step);else ignite()};requestAnimationFrame(step)}
+function endHold(fade){const h=hold;hold=null;$('bHold').querySelector('i').style.width='0';if(!h)return null;const n=ctx.currentTime;h.g.gain.cancelScheduledValues(n);h.g.gain.setValueAtTime(h.g.gain.value,n);h.g.gain.linearRampToValueAtTime(0,n+fade);h.os.forEach(o=>o.stop(n+fade+.05));return h}
+function ignite(){const h=endHold(.08);if(!h)return;const m=h.m,t=ctx.currentTime;
+  stopScene();playNote(m,t,1.5);playNote(m,t+.02,.6,bus(0,1));
+  const g=ctx.createGain();g.connect(bus(1,.8));partial(m.f/4,.25,.01,2.2,t,g);partial(m.f*4,.05,.01,1.4,t+.05,g);flare(m)}
+function holdCancel(){if(!hold)return;endHold(.4);if(playing){const n=ctx.currentTime,gg=playing.s.gain.gain;gg.cancelScheduledValues(n);gg.setValueAtTime(gg.value,n);gg.linearRampToValueAtTime(1,n+.5)}}
+const bh=$('bHold');bh.addEventListener('pointerdown',holdStart);['pointerup','pointerleave','pointercancel'].forEach(ev=>bh.addEventListener(ev,holdCancel));
+bh.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!hold&&!e.repeat)holdStart(e)});bh.addEventListener('keyup',holdCancel);bh.addEventListener('contextmenu',e=>e.preventDefault());
+
+// 별자리 멜로디
+function drawSeq(){const c=$('chips');c.innerHTML=seq.length?seq.map((m,k)=>`<span class="chip" style="--c:${m.c}">${k+1}. ${m.i+1}번 · ${m.note}</span>`).join(''):'<span class="empty">아직 고른 성운이 없어요.</span>';
+  const pts=seq.map(m=>{const a=m.k/12*Math.PI*2-Math.PI/2;return [50+40*Math.cos(a),50+40*Math.sin(a)]});
+  $('lines').innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="rgba(243,238,228,.55)" stroke-width=".35" stroke-dasharray="1 .8" vector-effect="non-scaling-stroke" style="stroke-width:1.2px"/>`:''}
+$('bMode').onclick=()=>{mode=!mode;$('bMode').textContent=mode?'별자리 만들기 끄기':'별자리 만들기 켜기';$('bMode').classList.toggle('act',mode)};
+$('bRand').onclick=()=>{if(!audio())return;const k=3+Math.random()*4|0;seq=[...M].sort(()=>Math.random()-.5).slice(0,k);drawSeq();playMel()};
+$('bClear').onclick=()=>{seq=[];drawSeq()};
+function playMel(){if(!seq.length||!audio())return 0;const t=ctx.currentTime+.05;seq.forEach((m,k)=>{playNote(m,t+k*.46,.9);setTimeout(()=>flare(m),k*460)});return seq.length*.46}
+$('bPlay').onclick=playMel;
+$('bChord').onclick=()=>{if(!audio())return;const list=seq.length?seq:M.slice(0,5),t=ctx.currentTime+.05;
+  const pad=ctx.createGain();pad.connect(bus(.8,.9));pad.gain.setValueAtTime(0,t);pad.gain.linearRampToValueAtTime(.05,t+1.4);pad.gain.exponentialRampToValueAtTime(.0001,t+8);
+  [...new Set(list.map(m=>m.f))].forEach(f=>{[-5,5].forEach(d=>{const o=osc('sine',f/2,t,pad);o.detune.value=d;o.stop(t+8.1)})});
+  [...list].sort((a,b)=>a.f-b.f).forEach((m,k)=>{playNote(m,t+.35+k*.05,.75);setTimeout(()=>flare(m),350+k*50)});
+  partial(880,.04,.8,5,t+.4,bus(0,1));};
+$('bAll').onclick=()=>{if(!audio())return;const t=ctx.currentTime+.05;[...M].sort((a,b)=>a.i-b.i).forEach((m,k)=>{playNote(m,t+k*.7,.8);setTimeout(()=>{select(m);flare(m)},k*700)})};
+
+// 우주 배경음
+$('bSpace').onclick=()=>{if(!audio())return;if(space){space.stop();space=null;$('bSpace').textContent='우주 배경음 켜기';$('bSpace').classList.remove('act');return}
+  const t=ctx.currentTime,g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+3);g.connect(bus(.8,.7));const nodes=[];
+  [[73.42,.07],[110,.05],[146.83,.02]].forEach(([f,a],k)=>{const gg=ctx.createGain();gg.gain.value=a;gg.connect(g);const o=osc('sine',f,t,gg);const lf=ctx.createGain();lf.gain.value=.6;const l=osc('sine',.05+k*.03,t,lf);lf.connect(o.frequency);nodes.push(o,l)});
+  const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=380;const ng=ctx.createGain();ng.gain.value=.05;fl.connect(ng);ng.connect(g);nodes.push(noise(brown,t,fl));
+  let alive=true;const far=()=>{if(!alive)return;const m=M[Math.random()*12|0];const b=bus(0,1);const gg=ctx.createGain();gg.gain.value=.22;gg.connect(b);playNote(m,ctx.currentTime,.5,gg);setTimeout(far,5000+Math.random()*6000)};setTimeout(far,3500);
+  space={stop(){alive=false;const n=ctx.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+1.5);setTimeout(()=>nodes.forEach(o=>{try{o.stop()}catch(e){}}),1700)}};
+  $('bSpace').textContent='우주 배경음 끄기';$('bSpace').classList.add('act')};
+$('vol').oninput=e=>{if(out)out.gain.setTargetAtTime(+e.target.value,ctx.currentTime,.05)};
+drawSeq();
+}
+</script>
+
+</body>
+</html>
